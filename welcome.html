@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FACH | Member Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      font-family: 'Poppins', sans-serif;
+      background-color: #000;
+      background-image:
+        linear-gradient(45deg, #fff 25%, transparent 25%),
+        linear-gradient(-45deg, #fff 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #fff 75%),
+        linear-gradient(-45deg, transparent 75%, #fff 75%);
+      background-size: 120px 120px;
+      background-position: 0 0, 0 60px, 60px -60px, -60px 0px;
+      overflow: hidden;
+      color: #111;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 240px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      box-shadow: 5px 0 25px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .logo {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 40px;
+    }
+
+    .nav-links a {
+      display: block;
+      margin: 12px 0;
+      text-decoration: none;
+      color: #111;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      background: #111;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .logout-btn {
+      background: #111;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .logout-btn:hover { background: #333; }
+
+    /* MAIN CONTENT */
+    .main-section {
+      flex: 1;
+      display: flex;
+      padding: 40px;
+      overflow-y: auto;
+    }
+
+    .content-box {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 25px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+      padding: 30px 40px;
+      animation: fadeIn 1s ease-in-out;
+      display: none;
+    }
+
+    .content-box.active { display: block; }
+
+    h1, h2 { text-align: center; margin-bottom: 15px; }
+
+    /* PROFILE */
+    .profile-pic {
+      display: block;
+      margin: 0 auto 15px auto;
+      border-radius: 50%;
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border: 4px solid #111;
+    }
+
+    .change-pic-btn {
+      display: block;
+      margin: 10px auto;
+      padding: 8px 15px;
+      background: #111;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .change-pic-btn:hover { background: #333; }
+
+    /* RANK TAB */
+    .rank-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .rank-tabs button {
+      background: #111;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .rank-tabs button.active {
+      background: #555;
+      transform: scale(1.05);
+    }
+
+    .leaderboard {
+      margin-top: 20px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .leader-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+      font-weight: 600;
+    }
+
+    .leader-row:nth-child(odd) { background: rgba(0,0,0,0.05); }
+    .leader-row:hover { background: rgba(0,0,0,0.1); }
+
+    .rank-form {
+      display: flex;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .btn {
+      background: #111;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover { background: #333; }
+
+    /* CHAT MENTOR */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      height: 60vh;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.8);
+      overflow: hidden;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      padding: 10px 15px;
+      border-radius: 12px;
+      max-width: 70%;
+      line-height: 1.4em;
+      animation: fadeIn 0.4s ease-in;
+    }
+
+    .user-msg { align-self: flex-end; background: #111; color: white; }
+    .bot-msg { align-self: flex-start; background: #e0e0e0; color: #111; }
+
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #ccc;
+    }
+
+    .chat-input input {
+      flex: 1;
+      border: none;
+      padding: 12px;
+      outline: none;
+    }
+
+    .chat-input button {
+      border: none;
+      background: #111;
+      color: white;
+      padding: 12px 18px;
+      cursor: pointer;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* GRANDMASTER TAB */
+    .magnus-container { text-align: center; }
+    .gm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .gm-grid a {
+      background: #111;
+      color: white;
+      text-decoration: none;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .gm-grid a:hover {
+      background: #333;
+      transform: scale(1.05);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div>
+      <div class="logo">♔ FACH</div>
+      <div class="nav-links">
+        <a href="#" class="active" onclick="showTab('home')">🏠 Home</a>
+        <a href="#" onclick="showTab('profile')">👤 Profile</a>
+        <a href="#" onclick="showTab('rank')">🏅 Rank</a>
+        <a href="#" onclick="showTab('chat')">🤖 Chess Mentor</a>
+        <a href="#" onclick="showTab('magnus')">♛ Play with Chess Grandmasters</a>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="main-section">
+    <!-- HOME -->
+    <div id="home" class="content-box active">
+      <h1>Welcome to FACH ♕</h1>
+      <h2 id="userGreeting"></h2>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="profile" class="content-box">
+      <h2>👤 Your Profile</h2>
+      <img id="profilePic" src="https://cdn-icons-png.flaticon.com/512/847/847969.png" class="profile-pic" alt="Profile Picture">
+      <input type="file" id="profileInput" accept="image/*" style="display:none;" onchange="changeProfilePic(event)">
+      <button class="change-pic-btn" onclick="document.getElementById('profileInput').click()">Change Profile Picture</button>
+      <p style="text-align:center;">Username: <b id="fachProfileName"></b></p>
+      <p style="text-align:center;">Member since: November 2025</p>
+    </div>
+
+    <!-- RANK -->
+    <div id="rank" class="content-box">
+      <h2>🏅 Leaderboards</h2>
+      <p>Your FACH username: <b id="fachUsernameDisplay"></b></p>
+      <div class="rank-form">
+        <input id="chessdotcomUser" placeholder="Enter Chess.com handle (optional)">
+        <button class="btn" onclick="fetchAndAdd()">Fetch Rating</button>
+      </div>
+      <div id="rank-status"></div>
+      <div class="rank-tabs">
+        <button class="active" onclick="showRankTab('rapid')">🕐 Rapid</button>
+        <button onclick="showRankTab('blitz')">⚡ Blitz</button>
+        <button onclick="showRankTab('bullet')">🔫 Bullet</button>
+      </div>
+      <div id="rapid" class="leaderboard"></div>
+      <div id="blitz" class="leaderboard" style="display:none;"></div>
+      <div id="bullet" class="leaderboard" style="display:none;"></div>
+    </div>
+
+    <!-- CHESS MENTOR -->
+    <div id="chat" class="content-box">
+      <h2>🤖 Chess Mentor</h2>
+      <div class="chat-box">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input">
+          <input id="userInput" placeholder="Ask your chess mentor..." onkeypress="if(event.key==='Enter') sendMessage()">
+          <button onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRANDMASTERS TAB -->
+    <div id="magnus" class="content-box magnus-container">
+      <h2>♛ Play with Chess Grandmasters</h2>
+      <p>Challenge top players and test your skills against the world’s best minds!</p>
+
+      <div class="gm-grid">
+        <a href="https://www.chess.com/play/computer/magnus-carlsen" target="_blank">♔ Magnus Carlsen</a>
+        <a href="https://www.chess.com/play/computer/hikaru-nakamura" target="_blank">♕ Hikaru Nakamura</a>
+        <a href="https://www.chess.com/play/computer/fabiano-caruana" target="_blank">♖ Fabiano Caruana</a>
+        <a href="https://www.chess.com/play/computer/anish-giri" target="_blank">♗ Anish Giri</a>
+        <a href="https://www.chess.com/play/computer/arjun-erigaisi" target="_blank">♘ Arjun Erigaisi</a>
+        <a href="https://www.chess.com/play/computer/vidit-gujarathi" target="_blank">♙ Vidit Gujrathi</a>
+        <a href="https://www.chess.com/play/computer/rameshbabu-praggnanandhaa" target="_blank">♜ R Praggnanandhaa</a>
+        <a href="https://www.chess.com/play/computer/d-gukesh" target="_blank">♞ D Gukesh</a>
+        <a href="https://www.chess.com/play/computer/nodirbek-sindarov" target="_blank">♟️ Nodirbek Sindarov</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const user = localStorage.getItem("loggedInUser");
+    if (!user) window.location.href = "login.html";
+    document.getElementById("userGreeting").innerText = "Hello, " + user + "!";
+    document.getElementById("fachProfileName").innerText = user;
+    document.getElementById("fachUsernameDisplay").innerText = user;
+
+    // Profile Picture
+    function changeProfilePic(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          document.getElementById('profilePic').src = e.target.result;
+          localStorage.setItem("profilePic", e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    const savedPic = localStorage.getItem("profilePic");
+    if (savedPic) document.getElementById("profilePic").src = savedPic;
+
+    function showTab(tabName) {
+      document.querySelectorAll('.content-box').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+      document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+
+    // Leaderboards
+    const leaderboards = { rapid: [], blitz: [], bullet: [] };
+
+    async function fetchAndAdd() {
+      const handle = document.getElementById('chessdotcomUser').value.trim();
+      const fachName = user;
+      const status = document.getElementById('rank-status');
+      status.innerText = "Fetching rating...";
+      try {
+        let data = {};
+        if (handle) {
+          const res = await fetch(`https://api.chess.com/pub/player/${handle}/stats`);
+          data = await res.json();
+        }
+        leaderboards.rapid.push({ name: fachName, rating: data.chess_rapid?.last?.rating || 1000 });
+        leaderboards.blitz.push({ name: fachName, rating: data.chess_blitz?.last?.rating || 1000 });
+        leaderboards.bullet.push({ name: fachName, rating: data.chess_bullet?.last?.rating || 1000 });
+        updateAllLeaderboards();
+        status.innerText = "Added successfully!";
+      } catch {
+        status.innerText = "Error fetching rating.";
+      }
+    }
+
+    function updateAllLeaderboards() {
+      for (const type in leaderboards) {
+        leaderboards[type].sort((a,b)=>b.rating-a.rating);
+        const div = document.getElementById(type);
+        div.innerHTML = "";
+        leaderboards[type].forEach((p,i)=>{
+          const row = document.createElement("div");
+          row.className = "leader-row";
+          row.innerHTML = `<span>#${i+1} ${p.name}</span><span>${p.rating}</span>`;
+          div.appendChild(row);
+        });
+      }
+    }
+
+    function showRankTab(tab) {
+      document.querySelectorAll(".rank-tabs button").forEach(b=>b.classList.remove("active"));
+      event.target.classList.add("active");
+      ["rapid","blitz","bullet"].forEach(t=>{
+        document.getElementById(t).style.display = (t===tab)?"block":"none";
+      });
+    }
+
+    // Chess Mentor
+    function sendMessage() {
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text) return;
+      addMessage(text, 'user-msg');
+      input.value = "";
+      setTimeout(()=>addMessage(generateReply(text),'bot-msg'),700);
+    }
+
+    function addMessage(text, cls) {
+      const msg = document.createElement("div");
+      msg.className = "msg " + cls;
+      msg.textContent = text;
+      const box = document.getElementById("chatMessages");
+      box.appendChild(msg);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateReply(text) {
+      text = text.toLowerCase();
+      if (text.includes("opening")) return "Try the Italian Game or the Sicilian Defense depending on your style!";
+      if (text.includes("endgame")) return "Always activate your king and look for pawn promotion chances.";
+      if (text.includes("blunder")) return "Stay calm, control the center, and try to simplify the position.";
+      if (text.includes("hello") || text.includes("hi")) return "Hi there! I'm your Chess Mentor. Ask me about openings or strategy.";
+      return "Good thought! Think about piece activity, center control, and your king's safety.";
+    }
+  </script>
+</body>
+</html>
